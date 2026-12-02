@@ -669,6 +669,8 @@ function ItemList({ tool, cats, kind }) {
 
   const label = (i) => i.title || (app.details ? i.name : `${cap(K.one)} from ${when(i.modified)}`);
 
+  const anchor = useRef(null); // last clicked row, for shift-click range pick
+
   const shown = useMemo(() => {
     const n = query.trim().toLowerCase();
     return all.filter((i) => (!project || i.group === project) &&
@@ -682,7 +684,17 @@ function ItemList({ tool, cats, kind }) {
   if (kind === 'addons') for (const i of all) if (i.title) copies[i.title] = (copies[i.title] || 0) + 1;
   const sel = shown.filter((i) => picked.has(i.path));
   const selSize = sel.reduce((a, i) => a + i.size, 0);
-  const toggle = (p) => setPicked((s) => { const n = new Set(s); n.has(p) ? n.delete(p) : n.add(p); return n; });
+  const toggle = (p, shift) => setPicked((s) => {
+    const n = new Set(s);
+    const a = shift && anchor.current ? shown.findIndex((i) => i.path === anchor.current) : -1;
+    const b = shown.findIndex((i) => i.path === p);
+    if (a >= 0 && b >= 0) {
+      const on = !n.has(p);
+      for (let k = Math.min(a, b); k <= Math.max(a, b); k++) on ? n.add(shown[k].path) : n.delete(shown[k].path);
+    } else n.has(p) ? n.delete(p) : n.add(p);
+    anchor.current = p;
+    return n;
+  });
   const allOn = shown.length > 0 && sel.length === shown.length;
   const someOn = sel.length > 0 && !allOn;
   const pickAll = () => setPicked(allOn ? new Set() : new Set(shown.map((i) => i.path)));
@@ -746,8 +758,8 @@ function ItemList({ tool, cats, kind }) {
                 ${!readonly && html`
                   <span class="pick ${picked.has(i.path) ? 'on' : ''}" role="checkbox" aria-checked=${picked.has(i.path)} tabindex="0"
                     aria-label="Pick ${label(i)}"
-                    onClick=${(e) => { e.stopPropagation(); toggle(i.path); }}
-                    onKeyDown=${(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); toggle(i.path); } }}>
+                    onClick=${(e) => { e.stopPropagation(); if (e.shiftKey) window.getSelection()?.removeAllRanges(); toggle(i.path, e.shiftKey); }}
+                    onKeyDown=${(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); toggle(i.path, e.shiftKey); } }}>
                     ${picked.has(i.path) && G.check}
                   </span>`}
                 <span class="ic" style="background:var(--${kind}-soft);color:var(--${kind})">${ART[kind](22)}</span>
