@@ -49,6 +49,8 @@ Also looks **inside every project and worktree** your AI tools have opened, for 
 
 **Duplicate add-ons.** Same skill or command copied into a bunch of repos and worktrees, drifting apart? See every copy, diff the versions, make one global, and remove the rest — with warnings before you lose the only copy of something. It flags local copies that aren't in git, so you know what's safe to toss and what your team shares. Making one global is one-click undo.
 
+**Pick fast.** Click one radio, then shift-click another to pick everything in between.
+
 **In plain English.** Open any settings, rules or MCP file and get a short explanation under it: what it's for, what your AI can do without asking, what it connects to.
 
 Tool definitions live in `server/tools.js` — add a tool by adding an entry.
