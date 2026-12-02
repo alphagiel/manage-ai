@@ -751,7 +751,17 @@ function ItemList({ tool, cats, kind }) {
               <span class="ink-3">· ${bytes(shownSize)}</span>
             </div>`}
           ${groups.map((g) => html`
-            ${g.name && html`<div class="group-label">${g.name}</div>`}
+            ${g.name && html`<div class="group-label">
+              <span>${g.name}</span>
+              ${!readonly && g.items.length > 1 && (() => {
+                const on = g.items.every((i) => picked.has(i.path));
+                return html`<button class="group-pick" onClick=${() => setPicked((s) => {
+                  const n = new Set(s);
+                  g.items.forEach((i) => on ? n.delete(i.path) : n.add(i.path));
+                  return n;
+                })}>${on ? 'Unpick' : 'Pick all'} ${g.items.length}</button>`;
+              })()}
+            </div>`}
             ${g.items.map((i) => html`
               <div class="item ${picked.has(i.path) ? 'picked' : ''}" key=${i.path} role="button" tabindex="0"
                 onClick=${() => open(i)} onKeyDown=${(e) => e.key === 'Enter' && open(i)}>
